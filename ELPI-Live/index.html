@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ELPI - LPNHS-Main Chatbot</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Base Reset */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0fdf4;
+            /* Added a subtle background pattern for depth */
+            background-image: radial-gradient(#dcfce7 1px, transparent 1px);
+            background-size: 20px 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        /* The Main Chat Interface */
+        #chat-container {
+            width: 420px;
+            height: 650px;
+            background: #ffffff;
+            border-radius: 20px;
+            box-shadow: 0 12px 40px rgba(22, 101, 52, 0.15);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border: 1px solid #e2e8f0;
+        }
+
+        /* Upgraded Header with Status Indicator */
+        #header {
+            background: linear-gradient(135deg, #166534 0%, #14532d 100%);
+            color: white;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            z-index: 10;
+        }
+
+        .header-title {
+            font-weight: 600;
+            font-size: 1.3em;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .header-subtitle {
+            font-size: 0.8em;
+            color: #dcfce7;
+            margin-top: 4px;
+            font-weight: 400;
+        }
+
+        /* Pulsing Online Dot */
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            background-color: #4ade80;
+            border-radius: 50%;
+            display: inline-block;
+            box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.7);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.7); }
+            70% { box-shadow: 0 0 0 6px rgba(74, 222, 128, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0); }
+        }
+
+        /* Chat Area & Custom Scrollbar */
+        #chat-box {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            background-color: #fafaf9;
+        }
+
+        #chat-box::-webkit-scrollbar {
+            width: 6px;
+        }
+        #chat-box::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        #chat-box::-webkit-scrollbar-thumb {
+            background-color: #cbd5e1;
+            border-radius: 10px;
+        }
+
+        /* Message Bubbles with Animations */
+        .message {
+            max-width: 85%;
+            padding: 12px 16px;
+            line-height: 1.5;
+            font-size: 0.95em;
+            animation: slideIn 0.3s ease-out forwards;
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        @keyframes slideIn {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .user-message {
+            background-color: #f1f5f9;
+            color: #1e293b;
+            align-self: flex-end;
+            border-radius: 18px 18px 4px 18px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+
+        .bot-message {
+            background-color: #166534;
+            color: white;
+            align-self: flex-start;
+            border-radius: 18px 18px 18px 4px;
+            box-shadow: 0 2px 4px rgba(22, 101, 52, 0.2);
+        }
+
+        /* Modern Input Area */
+        #input-area {
+            display: flex;
+            padding: 16px;
+            background: white;
+            border-top: 1px solid #f1f5f9;
+            gap: 10px;
+        }
+
+        #user-input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 1px solid #cbd5e1;
+            border-radius: 24px;
+            outline: none;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.95em;
+            transition: all 0.2s ease;
+            background-color: #f8fafc;
+        }
+
+        #user-input:focus {
+            border-color: #166534;
+            background-color: #ffffff;
+            box-shadow: 0 0 0 3px rgba(22, 101, 52, 0.1);
+        }
+
+        #send-btn {
+            background-color: #166534;
+            color: white;
+            border: none;
+            padding: 0 20px;
+            border-radius: 24px;
+            cursor: pointer;
+            font-weight: 600;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #send-btn:hover {
+            background-color: #14532d;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(22, 101, 52, 0.2);
+        }
+        
+        #send-btn:active {
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+
+<div id="chat-container">
+    <div id="header" style="position: relative;">
+        <div class="header-title">
+            <span class="status-dot"></span> ELPI 🏫
+        </div>
+        <div class="header-subtitle">Las Piñas National High School - Main</div>
+        
+        <button onclick="clearChat()" style="position: absolute; right: 20px; top: 25px; background: none; border: none; color: #dcfce7; cursor: pointer; font-size: 1.2em; transition: color 0.2s;" onmouseover="this.style.color='white'" onmouseout="this.style.color='#dcfce7'" title="Restart Conversation">
+            🔄
+        </button>
+    </div>
+    
+    <div id="chat-box">
+        <div class="message bot-message">Mabuhay! I am ELPI. How can I help you today? 💚</div>
+    </div>
+    
+    <div id="input-area">
+        <input type="text" id="user-input" placeholder="Ask about uniforms, subjects, etc..." onkeypress="handleKeyPress(event)">
+        <button id="send-btn" onclick="sendMessage()">Send</button>
+    </div>
+</div>
+
+<script>
+    // Array to hold the conversation history
+let chatHistory = [];
+
+async function sendMessage() {
+    const inputField = document.getElementById('user-input');
+    const message = inputField.value.trim();
+    if (!message) return;
+
+    // Display User Message
+    addMessageToChat(message, 'user-message');
+    inputField.value = '';
+
+    // Add to history
+    chatHistory.push({
+        role: "user",
+        parts: [{ text: message }]
+    });
+
+    // Show a temporary loading message
+    const loadingId = addMessageToChat("Typing...", 'bot-message');
+
+    try {
+        // 🚨 THIS IS THE CRITICAL CHANGE FOR HOSTING 🚨
+        // We now send the message to your secure Vercel backend, not Google!
+        const response = await fetch('/api/chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ contents: chatHistory })
+        });
+
+        const data = await response.json();
+        
+        // Remove loading message
+        document.getElementById(loadingId).remove();
+
+        if (data.candidates && data.candidates.length > 0) {
+            const botReply = data.candidates[0].content.parts[0].text;
+            
+            // Display Bot Reply
+            addMessageToChat(botReply, 'bot-message');
+            
+            // Add bot reply to history
+            chatHistory.push({
+                role: "model",
+                parts: [{ text: botReply }]
+            });
+        } else {
+            addMessageToChat("Oops, something went wrong. Please try again.", 'bot-message');
+        }
+
+    } catch (error) {
+        document.getElementById(loadingId).remove();
+        addMessageToChat("Error connecting to ELPI. Check your internet connection.", 'bot-message');
+        console.error(error);
+    }
+}
+
+function addMessageToChat(text, className) {
+    const chatBox = document.getElementById('chat-box');
+    const msgDiv = document.createElement('div');
+    msgDiv.className = `message ${className}`;
+    
+    // Simple way to handle line breaks in chatbot output
+    msgDiv.innerHTML = text.replace(/\n/g, '<br>'); 
+    
+    // Random ID to prevent the typing bubble bug
+    const id = 'msg-' + Date.now() + '-' + Math.floor(Math.random() * 10000);
+    msgDiv.id = id;
+    
+    chatBox.appendChild(msgDiv);
+    chatBox.scrollTop = chatBox.scrollHeight;
+    return id;
+}
+
+function handleKeyPress(event) {
+    if (event.key === 'Enter') {
+        sendMessage();
+    }
+}
+
+</script>
+
+</body>
+</html>
